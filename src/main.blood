@@ -28,7 +28,7 @@ pub fn next_task_index(tasks: Vec<Task>) -> Option<u64> {
     if tasks.is_empty() {
         .None
     } else {
-        let mut best: u64 = 0
+        let best: u64 = 0
         for i in 1..tasks.len() {
             if is_better(tasks[i], tasks[best]) {
                 best = i
@@ -40,7 +40,7 @@ pub fn next_task_index(tasks: Vec<Task>) -> Option<u64> {
 
 /// Exponential retry delay: 1, 2, 4, 8... capped at 60 seconds.
 pub fn retry_delay_seconds(attempt: u64) -> u64 {
-    let mut delay: u64 = 1
+    let delay: u64 = 1
     for _ in 0..attempt {
         if delay < 60 {
             delay = delay * 2
