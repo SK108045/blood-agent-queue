@@ -1,0 +1,13 @@
+namespace blood_bench
+
+/// Same integer recurrence used by every language in the speed lab.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let iterations: u64 = 100_000_000
+    let state: u64 = 1
+
+    for _ in 0..iterations {
+        state = (state * 1664525 + 1013904223) % 2147483647
+    }
+
+    std.sys.Stdio.write_out("${state}\n")?
+}
