@@ -1,0 +1,83 @@
+name: Language Speed Lab
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "benchmarks/**"
+      - "src/blood_bench.blood"
+      - "site/**"
+      - ".github/workflows/language-benchmarks.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 1"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: language-speed-lab-pages
+  cancel-in-progress: false
+
+jobs:
+  benchmark-and-publish:
+    name: Benchmark languages and publish browser lab
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blood 0.0.28
+        uses: anomalyco/blood/.github/actions/setup-blood@v0.0.28
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      - name: Set up Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: latest
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Blood queue project
+        run: |
+          blood --version
+          blood check
+          blood test --show-output
+          blood lint
+
+      - name: Compile and benchmark all languages
+        run: python3 benchmarks/run.py
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload browser app and measured results
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Publish browser app
+        id: deployment
+        uses: actions/deploy-pages@v4
