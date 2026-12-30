@@ -8,11 +8,13 @@ fn runKernel(iterations: u64) u64 {
     return state;
 }
 
-pub fn main() !void {
+pub fn main(init: std.process.Init) !void {
     const iterations: u64 = 100_000_000;
     const warmups: usize = 3;
     const samples: usize = 15;
-    const stdout = std.io.getStdOut().writer();
+    var buffer: [1024]u8 = undefined;
+    var out = std.Io.File.Writer.init(.stdout(), init.io, &buffer);
+    const stdout = &out.interface;
 
     for (0..warmups) |_| {
         std.mem.doNotOptimizeAway(runKernel(iterations));
@@ -20,12 +22,13 @@ pub fn main() !void {
 
     var checksum: u64 = 0;
     for (0..samples) |_| {
-        var timer = try std.time.Timer.start();
+        const t0 = std.Io.Clock.now(.awake, init.io).toNanoseconds();
         checksum = runKernel(iterations);
-        const elapsed = timer.read();
+        const t1 = std.Io.Clock.now(.awake, init.io).toNanoseconds();
         std.mem.doNotOptimizeAway(checksum);
-        try stdout.print("SAMPLE_NS {d}\n", .{elapsed});
+        try stdout.print("SAMPLE_NS {d}\n", .{t1 - t0});
     }
 
     try stdout.print("{d}\n", .{checksum});
+    try stdout.flush();
 }
