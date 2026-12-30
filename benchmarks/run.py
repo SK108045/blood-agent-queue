@@ -22,8 +22,6 @@ OUT = ROOT / "site" / "results" / "latest.json"
 ITERATIONS = 100_000_000
 SAMPLES = 15
 WARMUPS = 3
-EXTERNAL_SAMPLES = 10
-EXTERNAL_WARMUPS = 2
 MODULUS = 2_147_483_647
 MULTIPLIER = 1_664_525
 INCREMENT = 1_013_904_223
@@ -89,7 +87,6 @@ def compile_all() -> list[dict]:
             "compile": ["gcc", "-O3", "-march=native", "-DNDEBUG",
                         "benchmarks/c/main.c", "-o", str(BUILD / "c")],
             "command": [str(BUILD / "c")],
-            "in_process_timing": True,
         },
         {
             "id": "cpp",
@@ -98,7 +95,6 @@ def compile_all() -> list[dict]:
             "compile": ["g++", "-O3", "-march=native", "-DNDEBUG",
                         "benchmarks/cpp/main.cpp", "-o", str(BUILD / "cpp")],
             "command": [str(BUILD / "cpp")],
-            "in_process_timing": True,
         },
         {
             "id": "rust",
@@ -107,7 +103,6 @@ def compile_all() -> list[dict]:
             "compile": ["rustc", "-C", "opt-level=3", "-C", "target-cpu=native",
                         "benchmarks/rust/main.rs", "-o", str(BUILD / "rust")],
             "command": [str(BUILD / "rust")],
-            "in_process_timing": True,
         },
         {
             "id": "zig",
@@ -117,7 +112,6 @@ def compile_all() -> list[dict]:
                         "-O", "ReleaseFast", "-mcpu=native",
                         "-femit-bin=" + str(BUILD / "zig")],
             "command": [str(BUILD / "zig")],
-            "in_process_timing": True,
         },
         {
             "id": "go",
@@ -126,7 +120,6 @@ def compile_all() -> list[dict]:
             "compile": ["go", "build", "-trimpath", "-o", str(BUILD / "go"),
                         "benchmarks/go/main.go"],
             "command": [str(BUILD / "go")],
-            "in_process_timing": True,
         },
         {
             "id": "java",
@@ -136,7 +129,6 @@ def compile_all() -> list[dict]:
                         "benchmarks/java/Main.java"],
             "command": ["java", "-Xms64m", "-Xmx64m", "-cp",
                         str(BUILD / "java"), "Main"],
-            "in_process_timing": True,
         },
         {
             "id": "node",
@@ -144,7 +136,6 @@ def compile_all() -> list[dict]:
             "version": version(["node", "--version"]),
             "compile": None,
             "command": ["node", "benchmarks/node/main.js"],
-            "in_process_timing": True,
         },
         {
             "id": "blood",
@@ -153,7 +144,6 @@ def compile_all() -> list[dict]:
             "compile": ["blood", "build", "--release", "blood_bench.main",
                         "-o", str(BUILD / "blood")],
             "command": [str(BUILD / "blood")],
-            "in_process_timing": False,
         },
     ]
 
@@ -169,49 +159,28 @@ def compile_all() -> list[dict]:
     return specs
 
 
-def measure_spec(spec: dict, expected: int) -> tuple[list[int], int | None, str]:
-    """Return (kernel_samples_ns, wall_total_ms_or_none, timing_mode)."""
-    if spec["in_process_timing"]:
-        start = time.perf_counter_ns()
-        result = run(spec["command"])
-        wall_ns = time.perf_counter_ns() - start
-        combined = result.stdout + "\n" + result.stderr
-        samples = [int(v) for v in SAMPLE_RE.findall(combined)]
-        matches = re.findall(r"(?m)^\s*(\d+)\s*$", combined)
-        if not matches:
-            raise RuntimeError(
-                f"{spec['name']} did not print a numeric checksum. Output:\n{combined}"
-            )
-        checksum = int(matches[-1])
-        if checksum != expected:
-            raise RuntimeError(
-                f"{spec['name']} checksum mismatch: got {checksum}, expected {expected}"
-            )
-        if len(samples) != SAMPLES:
-            raise RuntimeError(
-                f"{spec['name']} emitted {len(samples)} SAMPLE_NS lines, expected {SAMPLES}"
-            )
-        return samples, wall_ns, "in-process monotonic clock (steady state)"
-
-    # Fallback for runtimes without verified in-process monotonic clock harness.
-    for _ in range(EXTERNAL_WARMUPS):
-        result = run(spec["command"])
-        combined = result.stdout + "\n" + result.stderr
-        matches = re.findall(r"(?m)^\s*(\d+)\s*$", combined)
-        if not matches or int(matches[-1]) != expected:
-            raise RuntimeError(f"{spec['name']} checksum mismatch during warmup")
-
-    samples: list[int] = []
-    for sample in range(EXTERNAL_SAMPLES):
-        start = time.perf_counter_ns()
-        result = run(spec["command"])
-        elapsed = time.perf_counter_ns() - start
-        combined = result.stdout + "\n" + result.stderr
-        matches = re.findall(r"(?m)^\s*(\d+)\s*$", combined)
-        if not matches or int(matches[-1]) != expected:
-            raise RuntimeError(f"{spec['name']} checksum mismatch on sample {sample + 1}")
-        samples.append(elapsed)
-    return samples, int(statistics.median(samples)), "external wall-clock (includes process startup)"
+def measure_spec(spec: dict, expected: int) -> tuple[list[int], int, str]:
+    """Return in-process kernel samples and total process wall time."""
+    start = time.perf_counter_ns()
+    result = run(spec["command"])
+    wall_ns = time.perf_counter_ns() - start
+    combined = result.stdout + "\n" + result.stderr
+    samples = [int(v) for v in SAMPLE_RE.findall(combined)]
+    matches = re.findall(r"(?m)^\s*(\d+)\s*$", combined)
+    if not matches:
+        raise RuntimeError(
+            f"{spec['name']} did not print a numeric checksum. Output:\n{combined}"
+        )
+    checksum = int(matches[-1])
+    if checksum != expected:
+        raise RuntimeError(
+            f"{spec['name']} checksum mismatch: got {checksum}, expected {expected}"
+        )
+    if len(samples) != SAMPLES:
+        raise RuntimeError(
+            f"{spec['name']} emitted {len(samples)} SAMPLE_NS lines, expected {SAMPLES}"
+        )
+    return samples, wall_ns, "in-process monotonic clock (steady state)"
 
 
 def main() -> None:
@@ -285,9 +254,9 @@ def main() -> None:
             "samples": SAMPLES,
             "warmups": WARMUPS,
             "timing": (
-                "In-process monotonic clock around the kernel loop after warmups "
-                "(no process startup overhead); Blood falls back to external wall-clock "
-                "until its monotonic clock API is wired in."
+                "Every language uses the same in-process monotonic clock around the "
+                "kernel loop after three warmups; process startup is excluded from rankings."
+
             ),
             "optimization": (
                 "Optimized/native builds where supported: GCC/G++ -O3 -march=native, "
