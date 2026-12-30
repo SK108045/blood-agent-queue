@@ -7,6 +7,7 @@ on:
       - "benchmarks/**"
       - "src/blood_bench.blood"
       - "site/index.html"
+      - "site/_worker.js"
       - "deploy/cloudflare-worker.js"
       - ".github/workflows/language-benchmarks.yml"
   workflow_dispatch:
