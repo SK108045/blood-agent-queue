@@ -70,6 +70,13 @@ jobs:
       - name: Compile and benchmark all languages
         run: python3 benchmarks/run.py
 
+      - name: Preserve raw benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: language-speed-lab-results
+          path: site/results/latest.json
+          if-no-files-found: error
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
