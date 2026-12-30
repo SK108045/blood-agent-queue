@@ -6,7 +6,7 @@ This is a language experiment, not a production queue. It demonstrates features 
 
 ## What it does
 
-- Selects the next task by highest priority.
+- Selects the next task by highest priority, excluding tasks that have exhausted their retry budget.
 - Breaks equal-priority ties by enqueue sequence (oldest first).
 - Calculates exponential retry delays, capped at 60 seconds.
 - Exposes a retry-budget check.
