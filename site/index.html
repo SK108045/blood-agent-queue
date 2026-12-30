@@ -219,7 +219,7 @@
 
         <div class="section-head">
           <div><h2>The language race</h2><div class="section-note">Each lane races to the same finish. Faster measured runtimes finish first.</div></div>
-          <div class="meta-line" id="workloadLabel">Integer recurrence · 5 samples · median</div>
+          <div class="meta-line" id="workloadLabel">Integer recurrence · latest sample counts · median</div>
         </div>
 
         <div class="race-panel">
@@ -255,7 +255,7 @@
         </article>
         <article class="info-panel">
           <h3>Optimization and sampling</h3>
-          <p>C/C++ use <code>-O3</code>, Rust uses optimized native code, Zig uses <code>ReleaseFast</code>, and Blood uses <code>--release</code>. Go uses its normal optimized compiler; Java and Node use their normal runtimes and JITs. One warm-up is discarded, then five runs are measured and the median is shown.</p>
+          <p>C/C++ use <code>-O3</code>, Rust uses optimized native code, Zig uses <code>ReleaseFast</code>, and Blood uses <code>--release</code>. Go uses its normal optimized compiler; Java and Node use their normal runtimes and JITs. The current run discards three warm-ups and measures fifteen samples per language, except Blood which currently uses ten external-timed samples.</p>
         </article>
         <article class="info-panel">
           <h3>What the numbers do not prove</h3>
@@ -266,7 +266,7 @@
           <p>Open the <a href="https://github.com/SK108045/blood-agent-queue/actions/workflows/language-benchmarks.yml" target="_blank" rel="noreferrer">GitHub Actions workflow</a> and select <code>Run workflow</code>. Each run publishes its machine details, compiler versions, individual samples, checksum and result file.</p>
         </article>
       </div>
-      <p class="footnote" id="caveatText">Important: process startup is included in each wall-clock sample. That is relevant for short-lived command-line programs, but can penalize runtimes such as the JVM compared with long-running services. GitHub-hosted runner hardware can also vary between runs.</p>
+      <p class="footnote" id="caveatText">Timing caveat: most languages are measured inside the process after warm-ups. Blood currently uses external wall-clock timing because its monotonic timer API is not yet wired in, so its samples include process startup and are not perfectly apples-to-apples. This is one single-threaded arithmetic microbenchmark, not a universal language ranking. GitHub-hosted runner hardware can vary between runs.</p>
     </main>
 
     <footer><span>Built to test Blood, not to advertise it.</span><span><a href="https://github.com/SK108045/blood-agent-queue">Open source on GitHub ↗</a></span></footer>
@@ -310,7 +310,10 @@
         byId("bloodGapSub").textContent = blood.rank === 1 ? "Blood leads this workload" : "Leader's throughput vs Blood";
       }
       byId("iterationsValue").textContent = (data.workload.iterations / 1_000_000).toFixed(0) + "M";
-      byId("workloadLabel").textContent = data.workload.name + " · " + data.method.samples + " samples · median";
+      const sampleCounts = rows.map(function (row) { return Array.isArray(row.sample_ms) ? row.sample_ms.length : data.method.samples; });
+      const maxSamples = Math.max.apply(null, sampleCounts);
+      const bloodSamples = blood && Array.isArray(blood.sample_ms) ? blood.sample_ms.length : maxSamples;
+      byId("workloadLabel").textContent = data.workload.name + " · " + maxSamples + " samples" + (bloodSamples !== maxSamples ? " (Blood: " + bloodSamples + ")" : "") + " · median";
       byId("machineLine").textContent = safe(data.system.cpu) + " · " + safe(data.system.os);
       byId("checksum").textContent = "Verified checksum: " + data.workload.checksum;
       byId("raceTiming").textContent = data.method.timing;
