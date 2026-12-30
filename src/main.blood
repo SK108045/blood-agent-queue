@@ -24,7 +24,7 @@ pub fn is_better(candidate: Task, current: Task) -> bool {
 }
 
 /// Returns the index of the next ready task, or None for an empty queue.
-pub fn next_task_index(tasks: Vec<Task>) -> Option<u64> {
+pub fn next_task_index(tasks: [Task]) -> Option<u64> {
     if tasks.is_empty() {
         .None
     } else {
