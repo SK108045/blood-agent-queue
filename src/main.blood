@@ -25,17 +25,19 @@ pub fn is_better(candidate: Task, current: Task) -> bool {
 
 /// Returns the index of the next ready task, or None for an empty queue.
 pub fn next_task_index(tasks: [Task]) -> Option<u64> {
-    if tasks.is_empty() {
-        .None
-    } else {
-        let best: u64 = 0
-        for i in 1..tasks.len() {
-            if is_better(tasks[i], tasks[best]) {
-                best = i
+    let mut best: Option<u64> = .None
+    for i in 0..tasks.len() {
+        if can_retry(tasks[i]) {
+            if best is .Some(current) {
+                if is_better(tasks[i], tasks[current]) {
+                    best = .Some(i)
+                }
+            } else {
+                best = .Some(i)
             }
         }
-        .Some(best)
     }
+    best
 }
 
 /// Exponential retry delay: 1, 2, 4, 8... capped at 60 seconds.
@@ -102,6 +104,14 @@ test "breaks priority ties by FIFO sequence" {
 
 test "returns none for an empty queue" {
     assert next_task_index(Vec.new<Task>()) == .None
+}
+
+test "skips tasks whose retry budget is exhausted" {
+    let tasks = [
+        Task { id: 10, priority: 99, sequence: 0, attempts: 3, max_attempts: 3 },
+        Task { id: 11, priority: 2, sequence: 1, attempts: 0, max_attempts: 3 },
+    ]
+    assert next_task_index(tasks) == .Some(1)
 }
 
 test "caps exponential retry delay at sixty seconds" {
