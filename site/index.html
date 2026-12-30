@@ -255,7 +255,7 @@
         </article>
         <article class="info-panel">
           <h3>Optimization and sampling</h3>
-          <p>C/C++ use <code>-O3</code>, Rust uses optimized native code, Zig uses <code>ReleaseFast</code>, and Blood uses <code>--release</code>. Go uses its normal optimized compiler; Java and Node use their normal runtimes and JITs. The current run discards three warm-ups and measures fifteen samples per language, except Blood which currently uses ten external-timed samples.</p>
+          <p>C/C++ use <code>-O3</code>, Rust uses optimized native code, Zig uses <code>ReleaseFast</code>, and Blood uses <code>--release</code>. Go uses its normal optimized compiler; Java and Node use their normal runtimes and JITs. Every language discards three warm-ups and measures fifteen samples inside the process using a monotonic clock. Process startup is excluded from the rankings.</p>
         </article>
         <article class="info-panel">
           <h3>What the numbers do not prove</h3>
@@ -266,7 +266,7 @@
           <p>Open the <a href="https://github.com/SK108045/blood-agent-queue/actions/workflows/language-benchmarks.yml" target="_blank" rel="noreferrer">GitHub Actions workflow</a> and select <code>Run workflow</code>. Each run publishes its machine details, compiler versions, individual samples, checksum and result file.</p>
         </article>
       </div>
-      <p class="footnote" id="caveatText">Timing caveat: most languages are measured inside the process after warm-ups. Blood currently uses external wall-clock timing because its monotonic timer API is not yet wired in, so its samples include process startup and are not perfectly apples-to-apples. This is one single-threaded arithmetic microbenchmark, not a universal language ranking. GitHub-hosted runner hardware can vary between runs.</p>
+      <p class="footnote" id="caveatText">Timing caveat: all languages use the same in-process monotonic timing method after three warm-ups, excluding process startup from the rankings. This remains one single-threaded arithmetic microbenchmark, not a universal language ranking. GitHub-hosted runner hardware can vary between runs.</p>
     </main>
 
     <footer><span>Built to test Blood, not to advertise it.</span><span><a href="https://github.com/SK108045/blood-agent-queue">Open source on GitHub ↗</a></span></footer>
