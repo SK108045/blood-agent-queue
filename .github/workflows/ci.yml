@@ -1,0 +1,42 @@
+name: Blood CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install pinned Blood toolchain
+        uses: anomalyco/blood/.github/actions/setup-blood@v0.0.28
+
+      - name: Show compiler version
+        run: blood --version
+
+      - name: Type and ownership checks
+        run: blood check
+
+      - name: Run tests
+        run: blood test --show-output
+
+      - name: Lint
+        run: blood lint
+
+      - name: Build native executable
+        run: |
+          mkdir -p dist
+          blood build --dev agent_queue.main -o dist/agent-queue
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-queue-linux-x64
+          path: dist/agent-queue
+          if-no-files-found: error
