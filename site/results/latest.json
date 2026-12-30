@@ -1,4 +1,117 @@
 {
-  "status": "pending",
-  "message": "The first benchmark run will replace this placeholder."
+  "status": "complete",
+  "generated_at": "2026-12-30T12:51:21.288Z",
+  "commit": "d3e13d0e9d73ee3b7b4be4f57298e5450c06a119",
+  "run_number": "1",
+  "run_url": "https://github.com/SK108045/blood-agent-queue/actions/runs/52753421987",
+  "workload": {
+    "id": "integer-recurrence-v1",
+    "name": "Integer recurrence",
+    "iterations": 100000000,
+    "description": "100 million dependent 64-bit integer updates using the same multiply-add-modulo recurrence in every language.",
+    "checksum": 63217960
+  },
+  "method": {
+    "samples": 5,
+    "warmups": 1,
+    "timing": "External wall-clock time per process invocation; process startup is included.",
+    "optimization": "GCC/G++ -O3 -march=native; Rust -C opt-level=3 -C target-cpu=native; Zig ReleaseFast -mcpu=native; Blood --release; Go compiler defaults; Java 21 and Node 22 normal runtime/JIT.",
+    "caveat": "One single-threaded arithmetic microbenchmark, not a universal programming-language ranking. Startup costs and shared-runner variability affect results. This published first-run snapshot contains medians only; detailed sample vectors are being retained separately by CI."
+  },
+  "system": {
+    "os": "Ubuntu 24.04 GitHub-hosted runner",
+    "machine": "x86_64",
+    "cpu": "Exact CPU model not captured in the first-run console log",
+    "logical_cpus": null
+  },
+  "languages": [
+    {
+      "id": "java",
+      "name": "Java",
+      "version": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+      "compile_ms": null,
+      "median_ms": 333.584,
+      "median_ns": 333584000,
+      "operations_per_second": 299770000,
+      "rank": 1,
+      "speed_index": 100
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "version": "0.17.1",
+      "compile_ms": null,
+      "median_ms": 336.506,
+      "median_ns": 336506000,
+      "operations_per_second": 297170000,
+      "rank": 2,
+      "speed_index": 99.13
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "version": "rustc 1.101.0 (4fe83d837 2026-12-22)",
+      "compile_ms": null,
+      "median_ms": 337.131,
+      "median_ns": 337131000,
+      "operations_per_second": 296620000,
+      "rank": 3,
+      "speed_index": 98.95
+    },
+    {
+      "id": "blood",
+      "name": "Blood",
+      "version": "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
+      "compile_ms": null,
+      "median_ms": 372.435,
+      "median_ns": 372435000,
+      "operations_per_second": 268500000,
+      "rank": 4,
+      "speed_index": 89.57
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "compile_ms": null,
+      "median_ms": 410.51,
+      "median_ns": 410510000,
+      "operations_per_second": 243600000,
+      "rank": 5,
+      "speed_index": 81.26
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "compile_ms": null,
+      "median_ms": 411.766,
+      "median_ns": 411766000,
+      "operations_per_second": 242860000,
+      "rank": 6,
+      "speed_index": 81.02
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "version": "go version go1.27.5 linux/amd64",
+      "compile_ms": null,
+      "median_ms": 412.073,
+      "median_ns": 412073000,
+      "operations_per_second": 242680000,
+      "rank": 7,
+      "speed_index": 80.96
+    },
+    {
+      "id": "node",
+      "name": "JavaScript (Node)",
+      "version": "v22.23.5",
+      "compile_ms": null,
+      "median_ms": 2045.633,
+      "median_ns": 2045633000,
+      "operations_per_second": 48880000,
+      "rank": 8,
+      "speed_index": 16.31
+    }
+  ]
 }
