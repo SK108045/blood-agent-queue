@@ -327,7 +327,7 @@
       byId("resultsBody").innerHTML = rows.map(function (row) {
         const color = COLORS[row.id] || "#9aa6b8";
         const bloodClass = row.id === "blood" ? "blood-row" : "";
-        const buildTime = row.compile_ms === null ? "Runtime only" : formatMs(row.compile_ms);
+        const buildTime = row.compile_ms === null ? "Not recorded" : formatMs(row.compile_ms);
         return '<tr class="' + bloodClass + '">' +
           '<td class="rank">#' + row.rank + '</td>' +
           '<td><span class="lang-cell">' + safe(row.name) + '</span><br><span class="muted">' + safe(row.version) + '</span></td>' +
