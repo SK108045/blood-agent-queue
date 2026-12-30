@@ -1,0 +1,130 @@
+namespace agent_queue
+
+/// A task description used by the dispatch planner.
+@derive(Copy)
+pub struct Task {
+    pub id: u64,
+    pub priority: u64,
+    pub sequence: u64,
+    pub attempts: u64,
+    pub max_attempts: u64,
+}
+
+/// Returns true when candidate should be scheduled before current.
+///
+/// Higher priority wins. Equal priorities use enqueue sequence (FIFO).
+pub fn is_better(candidate: Task, current: Task) -> bool {
+    if candidate.priority > current.priority {
+        true
+    } else if candidate.priority == current.priority {
+        candidate.sequence < current.sequence
+    } else {
+        false
+    }
+}
+
+/// Returns the index of the next ready task, or None for an empty queue.
+pub fn next_task_index(tasks: Vec<Task>) -> Option<u64> {
+    if tasks.is_empty() {
+        .None
+    } else {
+        let mut best: u64 = 0
+        for i in 1..tasks.len() {
+            if is_better(tasks[i], tasks[best]) {
+                best = i
+            }
+        }
+        .Some(best)
+    }
+}
+
+/// Exponential retry delay: 1, 2, 4, 8... capped at 60 seconds.
+pub fn retry_delay_seconds(attempt: u64) -> u64 {
+    let mut delay: u64 = 1
+    for _ in 0..attempt {
+        if delay < 60 {
+            delay = delay * 2
+            if delay > 60 {
+                delay = 60
+            }
+        }
+    }
+    delay
+}
+
+/// Whether a failed task still has retry budget remaining.
+pub fn can_retry(task: Task) -> bool {
+    task.attempts < task.max_attempts
+}
+
+/// Print a small dispatch preview without starting external workers.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let tasks = [
+        Task { id: 701, priority: 5, sequence: 0, attempts: 0, max_attempts: 3 },
+        Task { id: 702, priority: 10, sequence: 1, attempts: 1, max_attempts: 4 },
+        Task { id: 703, priority: 10, sequence: 2, attempts: 0, max_attempts: 2 },
+    ]
+
+    std.sys.Stdio.write_out("AGENT QUEUE / dispatch preview\n")?
+    std.sys.Stdio.write_out("Tasks ready: ${tasks.len()}\n")?
+
+    if next_task_index(tasks) is .Some(index) {
+        let task = tasks[index]
+        std.sys.Stdio.write_out(
+            "Next assignment: task #${task.id} (priority ${task.priority}, sequence ${task.sequence})\n"
+        )?
+    } else {
+        std.sys.Stdio.write_out("No tasks are ready.\n")?
+    }
+
+    std.sys.Stdio.write_out(
+        "Retry delay after attempt 3: ${retry_delay_seconds(3)}s\n"
+    )?
+}
+
+test "chooses the highest priority task" {
+    let tasks = [
+        Task { id: 1, priority: 2, sequence: 0, attempts: 0, max_attempts: 3 },
+        Task { id: 2, priority: 9, sequence: 1, attempts: 0, max_attempts: 3 },
+        Task { id: 3, priority: 5, sequence: 2, attempts: 0, max_attempts: 3 },
+    ]
+    assert next_task_index(tasks) == .Some(1)
+}
+
+test "breaks priority ties by FIFO sequence" {
+    let tasks = [
+        Task { id: 20, priority: 7, sequence: 4, attempts: 0, max_attempts: 3 },
+        Task { id: 21, priority: 7, sequence: 1, attempts: 0, max_attempts: 3 },
+        Task { id: 22, priority: 7, sequence: 9, attempts: 0, max_attempts: 3 },
+    ]
+    assert next_task_index(tasks) == .Some(1)
+}
+
+test "returns none for an empty queue" {
+    assert next_task_index(Vec.new<Task>()) == .None
+}
+
+test "caps exponential retry delay at sixty seconds" {
+    assert retry_delay_seconds(0) == 1
+    assert retry_delay_seconds(1) == 2
+    assert retry_delay_seconds(2) == 4
+    assert retry_delay_seconds(3) == 8
+    assert retry_delay_seconds(10) == 60
+}
+
+test "retry budget is enforced" {
+    let available = Task { id: 1, priority: 1, sequence: 0, attempts: 2, max_attempts: 3 }
+    let exhausted = Task { id: 2, priority: 1, sequence: 1, attempts: 3, max_attempts: 3 }
+    assert can_retry(available)
+    assert !can_retry(exhausted)
+}
+
+test "race returns the faster task" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let source = race {
+            { std.tasks.sleep(std.time.millis(40))?; "primary" },
+            { std.tasks.sleep(std.time.millis(10))?; "replica" },
+        }
+        assert source == "replica"
+    }
+}
