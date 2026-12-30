@@ -25,7 +25,7 @@ pub fn is_better(candidate: Task, current: Task) -> bool {
 
 /// Returns the index of the next ready task, or None for an empty queue.
 pub fn next_task_index(tasks: [Task]) -> Option<u64> {
-    let mut best: Option<u64> = .None
+    let best: Option<u64> = .None
     for i in 0..tasks.len() {
         if can_retry(tasks[i]) {
             if best is .Some(current) {
