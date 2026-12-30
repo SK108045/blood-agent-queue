@@ -266,6 +266,9 @@ def main() -> None:
             f"{row['operations_per_second'] / 1_000_000:>8.2f} M ops/s"
         )
     print(f"\nWrote {OUT}")
+    print("\\nBENCHMARK_JSON_BEGIN")
+    print(json.dumps(result, indent=2))
+    print("BENCHMARK_JSON_END")
 
 
 if __name__ == "__main__":
