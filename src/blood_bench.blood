@@ -1,13 +1,30 @@
 namespace blood_bench
 
 /// Same integer recurrence used by every language in the speed lab.
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    let iterations: u64 = 100_000_000
+fn run_kernel(iterations: u64) -> u64 {
     let state: u64 = 1
-
     for _ in 0..iterations {
         state = (state * 1664525 + 1013904223) % 2147483647
     }
+    state
+}
 
-    std.sys.Stdio.write_out("${state}\n")?
+pub fn main() needs { std.sys.Stdio, std.sys.Clock } fails { std.sys.IoError } {
+    let iterations: u64 = 100_000_000
+    let warmups: u64 = 3
+    let samples: u64 = 15
+    let checksum: u64 = 0
+
+    for _ in 0..warmups {
+        checksum = run_kernel(iterations)
+    }
+
+    for _ in 0..samples {
+        let timer = std.time.Timer.start()
+        checksum = run_kernel(iterations)
+        let elapsed_ns = timer.elapsed_ns()
+        std.sys.Stdio.write_out("SAMPLE_NS ${elapsed_ns}\n")?
+    }
+
+    std.sys.Stdio.write_out("${checksum}\n")?
 }
