@@ -1,9 +1,9 @@
 {
   "status": "complete",
-  "generated_at": "2026-12-30T12:59:59.488027+00:00",
-  "commit": "058a5015323cb556ade79b17845a2bd29a75eefa",
-  "run_number": "6",
-  "run_url": "https://github.com/SK108045/blood-agent-queue/actions/runs/52754619708",
+  "generated_at": "2026-12-30T13:01:50.006207+00:00",
+  "commit": "a0bd8df7dfd79933fd692a0609fa04c902a3889d",
+  "run_number": "8",
+  "run_url": "https://github.com/SK108045/blood-agent-queue/actions/runs/52754900261",
   "workload": {
     "id": "integer-recurrence-v1",
     "name": "Integer recurrence",
@@ -30,17 +30,17 @@
       "id": "java",
       "name": "Java",
       "version": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
-      "compile_ms": 1974.7,
+      "compile_ms": 1029.33,
       "sample_ms": [
-        329.742,
-        330.065,
-        332.163,
-        332.164,
-        333.062
+        327.583,
+        327.767,
+        328.32,
+        329.024,
+        328.684
       ],
-      "median_ms": 332.163,
-      "median_ns": 332163007,
-      "operations_per_second": 301057004.82,
+      "median_ms": 328.32,
+      "median_ns": 328320314,
+      "operations_per_second": 304580605.39,
       "rank": 1,
       "speed_index": 100.0
     },
@@ -48,109 +48,109 @@
       "id": "zig",
       "name": "Zig",
       "version": "0.17.1",
-      "compile_ms": 13048.17,
+      "compile_ms": 12341.35,
       "sample_ms": [
-        336.653,
-        336.589,
-        336.848,
-        336.265,
-        336.439
+        336.252,
+        336.434,
+        336.273,
+        336.724,
+        336.383
       ],
-      "median_ms": 336.589,
-      "median_ns": 336588975,
-      "operations_per_second": 297098263.54,
+      "median_ms": 336.383,
+      "median_ns": 336382960,
+      "operations_per_second": 297280218.95,
       "rank": 2,
-      "speed_index": 98.69
+      "speed_index": 97.6
     },
     {
       "id": "rust",
       "name": "Rust",
       "version": "rustc 1.101.0 (4fe83d837 2026-12-22)",
-      "compile_ms": 164.19,
+      "compile_ms": 164.2,
       "sample_ms": [
-        336.931,
-        336.823,
-        336.951,
-        337.402,
-        336.912
+        337.017,
+        336.795,
+        336.885,
+        336.804,
+        336.939
       ],
-      "median_ms": 336.931,
-      "median_ns": 336931307,
-      "operations_per_second": 296796403.07,
+      "median_ms": 336.885,
+      "median_ns": 336885380,
+      "operations_per_second": 296836864.81,
       "rank": 3,
-      "speed_index": 98.58
+      "speed_index": 97.46
     },
     {
       "id": "blood",
       "name": "Blood",
       "version": "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
-      "compile_ms": 715.69,
+      "compile_ms": 1015.85,
       "sample_ms": [
-        372.282,
-        372.09,
-        372.459,
-        371.966,
-        372.054
+        372.607,
+        371.942,
+        371.942,
+        372.023,
+        372.437
       ],
-      "median_ms": 372.09,
-      "median_ns": 372089864,
-      "operations_per_second": 268752281.84,
+      "median_ms": 372.023,
+      "median_ns": 372023302,
+      "operations_per_second": 268800366.7,
       "rank": 4,
-      "speed_index": 89.27
+      "speed_index": 88.25
     },
     {
       "id": "c",
       "name": "C",
       "version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-      "compile_ms": 364.42,
+      "compile_ms": 1065.78,
       "sample_ms": [
-        410.726,
-        410.452,
-        412.065,
-        410.333,
-        410.075
+        411.21,
+        410.181,
+        410.177,
+        418.293,
+        410.105
       ],
-      "median_ms": 410.452,
-      "median_ns": 410452291,
-      "operations_per_second": 243633674.83,
+      "median_ms": 410.181,
+      "median_ns": 410181160,
+      "operations_per_second": 243794717.44,
       "rank": 5,
-      "speed_index": 80.93
+      "speed_index": 80.04
     },
     {
       "id": "cpp",
       "name": "C++",
       "version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
-      "compile_ms": 3370.96,
+      "compile_ms": 2419.09,
       "sample_ms": [
         411.016,
-        411.154,
-        410.944,
-        411.149,
-        410.948
+        411.3,
+        411.144,
+        411.063,
+        410.928
       ],
-      "median_ms": 411.016,
-      "median_ns": 411016219,
-      "operations_per_second": 243299401.28,
+      "median_ms": 411.063,
+      "median_ns": 411062985,
+      "operations_per_second": 243271721.49,
       "rank": 6,
-      "speed_index": 80.82
+      "speed_index": 79.87
     },
     {
       "id": "go",
       "name": "Go",
       "version": "go version go1.27.5 linux/amd64",
-      "compile_ms": 3846.0,
+      "compile_ms": 3638.62,
       "sample_ms": [
-        411.318,
-        411.213,
-        413.561,
-        412.532,
-        411.529
+        411.646,
+        411.177,
+        411.44,
+        412.96,
+        414.445
       ],
-      "median_ms": 411.529,
-      "median_ns": 411528992,
-      "operations_per_second": 242996245.57,
+      "median_ms": 411.646,
+      "median_ns": 411645817,
+      "operations_per_second": 242927283.29,
       "rank": 7,
-      "speed_index": 80.71
+      "speed_index": 79.76
     },
     {
       "id": "node",
@@ -158,17 +158,17 @@
       "version": "v22.23.5",
       "compile_ms": null,
       "sample_ms": [
-        2042.578,
-        2046.804,
-        2040.14,
-        2040.413,
-        2041.416
+        2040.171,
+        2041.969,
+        2040.686,
+        2041.219,
+        2039.469
       ],
-      "median_ms": 2041.416,
-      "median_ns": 2041415502,
-      "operations_per_second": 48985618.02,
+      "median_ms": 2040.686,
+      "median_ns": 2040685755,
+      "operations_per_second": 49003135.22,
       "rank": 8,
-      "speed_index": 16.27
+      "speed_index": 16.09
     }
   ]
 }
